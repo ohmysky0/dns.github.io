@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Tools Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-border: rgba(210, 210, 215, 0.8);
+            --text-main: #1d1d1f;
+            --text-muted: #86868b;
+            --accent: #007aff;
+            --accent-soft: rgba(0, 122, 255, 0.12);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+            background: radial-gradient(circle at top, #ffffff 0, #f5f5f7 55%, #e8eaed 100%);
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 32px 16px 40px;
+        }
+
+        .page {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-mark {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #d4e2ff);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 55%);
+        }
+
+        .brand-mark-inner {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #007aff, #4b8dff);
+        }
+
+        .brand-title {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-title-main {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-title-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .top-nav-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(210, 210, 215, 0.9);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .hero {
+            margin-bottom: 28px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.1rem, 3vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            background: linear-gradient(120deg, #000000 0%, #3b3b3f 55%, #5e5e63 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            max-width: 560px;
+        }
+
+        .main-shell {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow-soft);
+            padding: 28px 26px 26px;
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+        }
+
+        .tabs {
+            display: inline-flex;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(244, 244, 246, 0.85);
+            border: 1px solid rgba(210, 210, 215, 0.9);
+            margin-bottom: 24px;
+        }
+
+        .tab-button {
+            position: relative;
+            border: none;
+            background: transparent;
+            padding: 7px 20px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.22s ease-out;
+            letter-spacing: -0.01em;
+        }
+
+        .tab-button-active {
+            background: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .panels {
+            margin-top: 10px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel-active {
+            display: block;
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 28px;
+        }
+
+        .panel-left, .panel-right {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .section-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(220, 220, 225, 0.9);
+            padding: 18px 18px 16px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .pill-muted {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f5f5f7;
+        }
+
+        .helper-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            border-radius: 12px;
+            border: 1px solid #d2d2d7;
+            padding: 14px 14px 12px;
+            resize: vertical;
+            font-family: "SF Mono", "Menlo", "Monaco", Consolas, "Courier New", monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            background: #fcfcfd;
+            transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out, background 0.2s ease-out;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            background: #ffffff;
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea[readonly] {
+            background: #fafafa;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+            transition: transform 0.16s ease-out, box-shadow 0.16s ease-out, background 0.18s ease-out, color 0.18s ease-out;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(0, 122, 255, 0.32);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(0, 122, 255, 0.36);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 12px rgba(0, 122, 255, 0.32);
+        }
+
+        .btn-outline {
+            background: #f5f5f7;
+            color: #1d1d1f;
+            border: 1px solid #d2d2d7;
+        }
+
+        .btn-outline:hover {
+            background: #e8e8ed;
+        }
+
+        .btn-success {
+            background: #34c759;
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(52, 199, 89, 0.28);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(52, 199, 89, 0.34);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: #f5f5f7;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .badge {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f5f5f7;
+            color: var(--text-muted);
+        }
+
+        .status-error {
+            margin-top: 10px;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            color: #b00020;
+            background: #fff2f2;
+            border: 1px solid #ffccd2;
+            display: none;
+        }
+
+        .status-error-visible {
+            display: block;
+        }
+
+        .status-note {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .field-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .field {
+            flex: 1;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid #d2d2d7;
+            font-size: 0.9rem;
+            background: #fcfcfd;
+            transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out, background 0.2s ease-out;
+        }
+
+        .field-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            background: #ffffff;
+        }
+
+        .count-pill {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #f5f5f7;
+        }
+
+        .notification {
+            position: fixed;
+            top: 28px;
+            right: 28px;
+            background: rgba(28, 28, 30, 0.94);
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            letter-spacing: -0.01em;
+            opacity: 0;
+            transform: translateY(-14px);
+            pointer-events: none;
+            transition: opacity 0.26s ease-out, transform 0.26s ease-out;
+            z-index: 20;
+        }
+
+        .notification-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 980px) {
+            .panel-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 20px 12px 30px;
+            }
+
+            .top-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .main-shell {
+                padding: 20px 16px 18px;
+                border-radius: 20px;
+            }
+
+            .panel-grid {
+                gap: 18px;
+            }
+
+            textarea {
+                min-height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="top-nav">
+            <div class="brand">
+                <div class="brand-mark">
+                    <div class="brand-mark-inner"></div>
+                </div>
+                <div class="brand-title">
+                    <div class="brand-title-main">Network Tools Studio</div>
+                    <div class="brand-title-sub">VPN и Dnsmasq конфигурации</div>
+                </div>
+            </div>
+            <div class="top-nav-pill">Local · Browser-based</div>
+        </header>
+
+        <section class="hero">
+            <h1 class="hero-title">Конвертеры для домашней сети в одном окне.</h1>
+            <p class="hero-subtitle">Два точных инструмента: VPN Config Converter и Dnsmasq Domain Converter. Минималистичный интерфейс, ориентированный на скорость и читаемость конфигов.</p>
+        </section>
+
+        <main class="main-shell">
+            <div class="tabs" aria-label="Выбор инструмента">
+                <button class="tab-button tab-button-active" data-tab="vpn">VPN Config Converter</button>
+                <button class="tab-button" data-tab="dns">Dnsmasq Converter</button>
+            </div>
+
+            <div class="panels">
+                <!-- VPN PANEL -->
+                <section id="panel-vpn" class="panel panel-active" aria-label="VPN Config Converter">
+                    <div class="panel-grid">
+                        <div class="panel-left">
+                            <div class="section-label">Входные данные</div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Строка подключения</div>
+                                    <div class="pill-muted">VLESS / Trojan / VMESS URI</div>
+                                </div>
+                                <p class="helper-text" style="margin-bottom: 10px;">
+                                    Вставьте URI вида <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.82rem;">vless://</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.82rem;">trojan://</code> или <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.82rem;">vmess://</code> с параметрами.
+                                </p>
+                                <textarea id="vpn-input" placeholder="Примеры:
+vless://uuid@host:port/?type=tcp&security=reality&pbk=...&sni=apple.com&fp=chrome&sid=...&spx=%2F&flow=xtls-rprx-vision#home-router
+
+trojan://password@host:port/?type=ws&security=tls&host=example.com&path=%2Fws#office"></textarea>
+                                <div class="status-note">URL-параметры будут автоматически разобраны в конфигурацию Xray или Sing-box.</div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Параметры подключения</div>
+                                    <div class="pill-muted">Тип, шифрование и transport</div>
+                                </div>
+                                <p class="helper-text" style="margin-bottom: 8px;">
+                                    Поддерживаемые комбинации протокол / transport / security:
+                                </p>
+                                <div class="badge-list" style="margin-bottom: 8px;">
+                                    <span class="badge">VLESS · tcp / ws / grpc / xhttp / reality</span>
+                                    <span class="badge">Trojan · tcp / ws / grpc</span>
+                                    <span class="badge">VMESS · tcp / ws</span>
+                                </div>
+                                <p class="status-note">Параметры <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">type</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">security</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">sni</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">pbk</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">sid</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">fp</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">path</code>, <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">host</code> и <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">serviceName</code> считываются из строки подключения.</p>
+                            </div>
+                        </div>
+
+                        <div class="panel-right">
+                            <div class="section-label">Результат</div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Сгенерированный конфиг</div>
+                                    <span class="pill-muted" id="vpn-output-format">Формат: не выбран</span>
+                                </div>
+                                <textarea id="vpn-output" readonly placeholder="Здесь появится YAML для Xray или JSON для Sing-box..."></textarea>
+                                <div id="vpn-error" class="status-error"></div>
+                                <div class="controls-row" style="margin-top: 14px;">
+                                    <button class="btn btn-primary" type="button" onclick="vpnConvertToXray()">Xray · YAML</button>
+                                    <button class="btn btn-primary" type="button" onclick="vpnConvertToSingbox()">Sing-box · JSON</button>
+                                    <button class="btn btn-outline" type="button" onclick="vpnClearAll()">Очистить</button>
+                                    <button class="btn btn-success" type="button" id="vpn-copy-btn" onclick="vpnCopyConfig()" style="margin-left: auto; display: none;">Копировать</button>
+                                </div>
+                                <p class="status-note">Секция <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">outbounds</code> совместима с client-конфигами Xray и Sing-box.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DNSMASQ PANEL -->
+                <section id="panel-dns" class="panel" aria-label="Dnsmasq Converter">
+                    <div class="panel-grid">
+                        <div class="panel-left">
+                            <div class="section-label">Dnsmasq · входные данные</div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Настройки выхода</div>
+                                </div>
+                                <p class="helper-text" style="margin-bottom: 10px;">IP и порт будут подставлены в каждую строку <code style="font-family: SF Mono, Menlo, monospace; font-size: 0.8rem;">server=/domain/IP#port</code>.</p>
+                                <div class="field-row">
+                                    <div class="field">
+                                        <div class="field-label">IP-адрес</div>
+                                        <input id="dns-ip" class="field-input" type="text" value="127.0.0.1" placeholder="127.0.0.1" />
+                                    </div>
+                                    <div class="field">
+                                        <div class="field-label">Порт</div>
+                                        <input id="dns-port" class="field-input" type="text" value="5353" placeholder="5353" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Список доменов</div>
+                                    <span id="dns-input-count" class="count-pill">0 доменов</span>
+                                </div>
+                                <textarea id="dns-input" placeholder="Вставьте домены (по одному на строку)
+
+Примеры:
+google.com
+youtube.com
+https://github.com
+http://example.org/path
+sub.domain.co.uk"></textarea>
+                                <p class="status-note">Парсер автоматически очищает протоколы, пути, параметры, фрагменты и приводит домены к нижнему регистру.</p>
+                            </div>
+                        </div>
+
+                        <div class="panel-right">
+                            <div class="section-label">Dnsmasq · результат</div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Сформированный конфиг</div>
+                                    <span id="dns-output-count" class="count-pill">0 строк</span>
+                                </div>
+                                <textarea id="dns-output" readonly placeholder="server=/google.com/127.0.0.1#5353
+server=/github.com/127.0.0.1#5353
+..."></textarea>
+                                <div class="controls-row" style="margin-top: 14px;">
+                                    <button class="btn btn-primary" type="button" onclick="dnsConvertDomains()">Конвертировать</button>
+                                    <button class="btn btn-success" type="button" onclick="dnsCopyConfig()">Копировать</button>
+                                    <button class="btn btn-outline" type="button" onclick="dnsClearAll()">Сброс</button>
+                                </div>
+                                <p class="status-note">Дубликаты доменов автоматически удаляются и сортируются по алфавиту.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dns-notification" class="notification">Скопировано в буфер обмена</div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tabs
+        (function () {
+            const buttons = Array.from(document.querySelectorAll(".tab-button"));
+            const vpnPanel = document.getElementById("panel-vpn");
+            const dnsPanel = document.getElementById("panel-dns");
+
+            buttons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const tab = btn.getAttribute("data-tab");
+
+                    buttons.forEach((b) => b.classList.remove("tab-button-active"));
+                    btn.classList.add("tab-button-active");
+
+                    if (tab === "vpn") {
+                        vpnPanel.classList.add("panel-active");
+                        dnsPanel.classList.remove("panel-active");
+                    } else {
+                        dnsPanel.classList.add("panel-active");
+                        vpnPanel.classList.remove("panel-active");
+                    }
+                });
+            });
+        })();
+
+        // VPN converter logic (адаптация исходного скрипта)
+        function vpnParseUrl(url) {
+            try {
+                const match = url.match(/^(vless|trojan|vmess):\/\/([^@]+)@([^:]+):(\d+)\/?\?(.*)#?(.*)/);
+                if (!match) throw new Error("Неверный формат строки подключения");
+
+                const [, protocol, credential, host, port, params, name] = match;
+                const parsedParams = new URLSearchParams(params);
+
+                return {
+                    protocol: protocol,
+                    credential: credential,
+                    host: host,
+                    port: parseInt(port, 10),
+                    type: parsedParams.get("type") || "tcp",
+                    security: parsedParams.get("security") || "none",
+                    sni: parsedParams.get("sni") || "",
+                    fp: parsedParams.get("fp") || "chrome",
+                    pbk: parsedParams.get("pbk") || "",
+                    sid: parsedParams.get("sid") || "",
+                    spx: parsedParams.get("spx") || "/",
+                    flow: parsedParams.get("flow") || "",
+                    encryption: parsedParams.get("encryption") || "none",
+                    path: parsedParams.get("path") || "/",
+                    host_header: parsedParams.get("host") || "",
+                    serviceName: parsedParams.get("serviceName") || "",
+                    name: decodeURIComponent(name || "proxy"),
+                };
+            } catch (e) {
+                throw new Error("Ошибка парсинга URL: " + e.message);
+            }
+        }
+
+        function vpnGenerateXrayConfig(config) {
+            let streamSettings = "";
+
+            if (config.type === "tcp") {
+                streamSettings = `    network: tcp\n    security: ${config.security}`;
+
+                if (config.security === "reality") {
+                    streamSettings += `\n    realitySettings:\n      fingerprint: ${config.fp}\n      serverName: ${config.sni}\n      publicKey: ${config.pbk}\n      shortId: ${config.sid}\n      spiderX: "${config.spx}"`;
+                } else if (config.security === "tls") {
+                    streamSettings += `\n    tlsSettings:\n      serverName: ${config.sni}\n      fingerprint: ${config.fp}\n      allowInsecure: false`;
+                }
+            } else if (config.type === "ws") {
+                streamSettings = `    network: ws\n    security: ${config.security}\n    wsSettings:\n      path: "${config.path}"\n      headers:\n        Host: ${config.host_header || config.host}`;
+
+                if (config.security === "tls") {
+                    streamSettings += `\n    tlsSettings:\n      serverName: ${config.sni || config.host}\n      fingerprint: ${config.fp}`;
+                }
+            } else if (config.type === "grpc") {
+                streamSettings = `    network: grpc\n    security: ${config.security}\n    grpcSettings:\n      serviceName: "${config.serviceName}"\n      multiMode: false`;
+
+                if (config.security === "tls") {
+                    streamSettings += `\n    tlsSettings:\n      serverName: ${config.sni || config.host}\n      fingerprint: ${config.fp}`;
+                } else if (config.security === "reality") {
+                    streamSettings += `\n    realitySettings:\n      fingerprint: ${config.fp}\n      serverName: ${config.sni}\n      publicKey: ${config.pbk}\n      shortId: ${config.sid}`;
+                }
+            } else if (config.type === "xhttp" || config.type === "splithttp") {
+                streamSettings = `    network: ${config.type}\n    security: ${config.security}\n    ${config.type}Settings:\n      path: "${config.path}"\n      host: ${config.host_header || config.host}`;
+
+                if (config.security === "reality") {
+                    streamSettings += `\n    realitySettings:\n      fingerprint: ${config.fp}\n      serverName: ${config.sni}\n      publicKey: ${config.pbk}\n      shortId: ${config.sid}`;
+                }
+            }
+
+            if (config.protocol === "vless") {
+                return `outbounds:\n  - protocol: ${config.protocol}\n    tag: ${config.name}\n    settings:\n      vnext:\n        - address: ${config.host}\n          port: ${config.port}\n          users:\n            - id: ${config.credential}\n              encryption: ${config.encryption}${
+                    config.flow ? `\n              flow: ${config.flow}` : ""
+                }\n    streamSettings:\n${streamSettings}\n      sockopt:\n        mark: 2`;
+            }
+
+            if (config.protocol === "trojan") {
+                return `outbounds:\n  - protocol: ${config.protocol}\n    tag: ${config.name}\n    settings:\n      servers:\n        - address: ${config.host}\n          port: ${config.port}\n          password: "${config.credential}"\n    streamSettings:\n${streamSettings}\n      sockopt:\n        mark: 2`;
+            }
+
+            // vmess как fallback, если потребуется
+            if (config.protocol === "vmess") {
+                return `outbounds:\n  - protocol: ${config.protocol}\n    tag: ${config.name}\n    settings:\n      vnext:\n        - address: ${config.host}\n          port: ${config.port}\n          users:\n            - id: ${config.credential}\n              security: auto\n    streamSettings:\n${streamSettings}\n      sockopt:\n        mark: 2`;
+            }
+
+            throw new Error("Неподдерживаемый протокол: " + config.protocol);
+        }
+
+        function vpnGenerateSingboxConfig(config) {
+            let transport = {};
+
+            if (config.type === "ws") {
+                transport = {
+                    type: "ws",
+                    path: config.path,
+                    headers: {
+                        Host: config.host_header || config.host,
+                    },
+                };
+            } else if (config.type === "grpc") {
+                transport = {
+                    type: "grpc",
+                    service_name: config.serviceName,
+                };
+            } else if (config.type === "httpupgrade") {
+                transport = {
+                    type: "httpupgrade",
+                    path: config.path,
+                    host: config.host_header || config.host,
+                };
+            }
+
+            let tls = {};
+            if (config.security === "reality") {
+                tls = {
+                    enabled: true,
+                    server_name: config.sni,
+                    utls: {
+                        enabled: true,
+                        fingerprint: config.fp,
+                    },
+                    reality: {
+                        enabled: true,
+                        public_key: config.pbk,
+                        short_id: config.sid,
+                    },
+                };
+            } else if (config.security === "tls") {
+                tls = {
+                    enabled: true,
+                    server_name: config.sni || config.host,
+                    utls: {
+                        enabled: true,
+                        fingerprint: config.fp,
+                    },
+                };
+            }
+
+            const baseConfig = {
+                type: config.protocol,
+                tag: config.name,
+                server: config.host,
+                server_port: config.port,
+            };
+
+            if (config.protocol === "vless") {
+                baseConfig.uuid = config.credential;
+                if (config.flow) baseConfig.flow = config.flow;
+                baseConfig.packet_encoding = "xudp";
+            } else if (config.protocol === "trojan") {
+                baseConfig.password = config.credential;
+            } else if (config.protocol === "vmess") {
+                baseConfig.uuid = config.credential;
+                baseConfig.security = "auto";
+            }
+
+            if (Object.keys(transport).length > 0) {
+                baseConfig.transport = transport;
+            }
+
+            if (Object.keys(tls).length > 0) {
+                baseConfig.tls = tls;
+            }
+
+            return JSON.stringify({ outbounds: [baseConfig] }, null, 2);
+        }
+
+        function vpnResetState() {
+            const error = document.getElementById("vpn-error");
+            const output = document.getElementById("vpn-output");
+            const copyBtn = document.getElementById("vpn-copy-btn");
+            const format = document.getElementById("vpn-output-format");
+
+            error.classList.remove("status-error-visible");
+            error.textContent = "";
+            if (!output.value.trim()) {
+                copyBtn.style.display = "none";
+                format.textContent = "Формат: не выбран";
+            }
+        }
+
+        function vpnConvertToXray() {
+            const input = document.getElementById("vpn-input").value.trim();
+            const output = document.getElementById("vpn-output");
+            const error = document.getElementById("vpn-error");
+            const copyBtn = document.getElementById("vpn-copy-btn");
+            const format = document.getElementById("vpn-output-format");
+
+            error.classList.remove("status-error-visible");
+            error.textContent = "";
+
+            if (!input) {
+                error.textContent = "Вставьте строку подключения";
+                error.classList.add("status-error-visible");
+                return;
+            }
+
+            try {
+                const config = vpnParseUrl(input);
+                const yaml = vpnGenerateXrayConfig(config);
+                output.value = yaml;
+                copyBtn.style.display = "inline-flex";
+                format.textContent = "Формат: Xray · YAML";
+            } catch (e) {
+                error.textContent = e.message;
+                error.classList.add("status-error-visible");
+            }
+        }
+
+        function vpnConvertToSingbox() {
+            const input = document.getElementById("vpn-input").value.trim();
+            const output = document.getElementById("vpn-output");
+            const error = document.getElementById("vpn-error");
+            const copyBtn = document.getElementById("vpn-copy-btn");
+            const format = document.getElementById("vpn-output-format");
+
+            error.classList.remove("status-error-visible");
+            error.textContent = "";
+
+            if (!input) {
+                error.textContent = "Вставьте строку подключения";
+                error.classList.add("status-error-visible");
+                return;
+            }
+
+            try {
+                const config = vpnParseUrl(input);
+                const json = vpnGenerateSingboxConfig(config);
+                output.value = json;
+                copyBtn.style.display = "inline-flex";
+                format.textContent = "Формат: Sing-box · JSON";
+            } catch (e) {
+                error.textContent = e.message;
+                error.classList.add("status-error-visible");
+            }
+        }
+
+        function vpnCopyConfig() {
+            const output = document.getElementById("vpn-output");
+            const text = output.value;
+            if (!text.trim()) return;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard
+                    .writeText(text)
+                    .then(() => {
+                        const btn = document.getElementById("vpn-copy-btn");
+                        const prev = btn.textContent;
+                        btn.textContent = "Скопировано";
+                        setTimeout(() => {
+                            btn.textContent = prev;
+                        }, 1500);
+                    })
+                    .catch(() => {
+                        output.select();
+                        document.execCommand("copy");
+                    });
+            } else {
+                output.select();
+                document.execCommand("copy");
+            }
+        }
+
+        function vpnClearAll() {
+            document.getElementById("vpn-input").value = "";
+            document.getElementById("vpn-output").value = "";
+            document.getElementById("vpn-output-format").textContent = "Формат: не выбран";
+            const error = document.getElementById("vpn-error");
+            error.classList.remove("status-error-visible");
+            error.textContent = "";
+            document.getElementById("vpn-copy-btn").style.display = "none";
+        }
+
+        document.getElementById("vpn-input").addEventListener("input", vpnResetState);
+
+        // DNSMASQ converter logic (адаптация исходного скрипта)
+        const dnsInput = document.getElementById("dns-input");
+        const dnsOutput = document.getElementById("dns-output");
+        const dnsIp = document.getElementById("dns-ip");
+        const dnsPort = document.getElementById("dns-port");
+        const dnsInputCount = document.getElementById("dns-input-count");
+        const dnsOutputCount = document.getElementById("dns-output-count");
+        const dnsNotification = document.getElementById("dns-notification");
+
+        function dnsExtractDomain(line) {
+            let value = line.trim();
+            if (!value) return null;
+
+            value = value.replace(/^(https?:\/\/)?(www\.)?/, "");
+            value = value.replace(/\/.*$/, "");
+            value = value.split(":")[0];
+            value = value.split("?")[0];
+            value = value.split("#")[0];
+
+            const domainRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+            if (domainRegex.test(value)) {
+                return value.toLowerCase();
+            }
+
+            return null;
+        }
+
+        function dnsConvertDomains() {
+            const input = dnsInput.value;
+            const ip = (dnsIp.value || "127.0.0.1").trim();
+            const port = (dnsPort.value || "5353").trim();
+
+            const lines = input.split("\n");
+            const domains = new Set();
+
+            lines.forEach((line) => {
+                const domain = dnsExtractDomain(line);
+                if (domain) domains.add(domain);
+            });
+
+            const result = Array.from(domains)
+                .sort()
+                .map((domain) => `server=/${domain}/${ip}#${port}`)
+                .join("\n");
+
+            dnsOutput.value = result;
+            dnsUpdateCounts();
+        }
+
+        function dnsUpdateCounts() {
+            const input = dnsInput.value.trim();
+            const output = dnsOutput.value.trim();
+
+            const inputLines = input
+                ? input
+                      .split("\n")
+                      .filter((line) => dnsExtractDomain(line))
+                      .length
+                : 0;
+
+            const outputLines = output ? output.split("\n").length : 0;
+
+            dnsInputCount.textContent = `${inputLines} ${inputLines === 1 ? "домен" : "доменов"}`;
+            dnsOutputCount.textContent = `${outputLines} ${outputLines === 1 ? "строка" : "строк"}`;
+        }
+
+        function dnsCopyConfig() {
+            const text = dnsOutput.value;
+            if (!text.trim()) {
+                dnsShowNotification("Нечего копировать");
+                return;
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard
+                    .writeText(text)
+                    .then(() => dnsShowNotification("Скопировано в буфер обмена"))
+                    .catch(() => {
+                        dnsOutput.select();
+                        document.execCommand("copy");
+                        dnsShowNotification("Скопировано");
+                    });
+            } else {
+                dnsOutput.select();
+                document.execCommand("copy");
+                dnsShowNotification("Скопировано");
+            }
+        }
+
+        function dnsClearAll() {
+            dnsInput.value = "";
+            dnsOutput.value = "";
+            dnsUpdateCounts();
+        }
+
+        function dnsShowNotification(text) {
+            dnsNotification.textContent = text;
+            dnsNotification.classList.add("notification-visible");
+            setTimeout(() => {
+                dnsNotification.classList.remove("notification-visible");
+            }, 1800);
+        }
+
+        dnsInput.addEventListener("input", dnsUpdateCounts);
+        dnsInput.addEventListener("paste", () => {
+            setTimeout(dnsUpdateCounts, 10);
+        });
+
+        dnsUpdateCounts();
+    </script>
+</body>
+</html>
